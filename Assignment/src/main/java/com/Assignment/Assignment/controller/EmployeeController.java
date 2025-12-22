@@ -95,8 +95,8 @@ public class EmployeeController {
         String jwtToken=jwtService.generateToken(userDetails);
         String refreshToken=jwtService.generateRefreshToken(userDetails);
         HashMap<String,String> map=new HashMap<>();
-        map.put("Access token is",jwtToken);
-        map.put("Refresh token is",refreshToken);
+        map.put("accessToken",jwtToken);
+        map.put("refreshToken",refreshToken);
 
         return ResponseEntity.ok(map);
     }
@@ -116,7 +116,7 @@ public class EmployeeController {
             UserDetails user= customUserDetailsService.loadUserByUsername(username);
             String newAccessToken=jwtService.generateToken(user);
             Map<String,String> result=new HashMap<>();
-            result.put("new Access token",newAccessToken);
+            result.put("accessToken",newAccessToken);
             System.out.println("New access token is: "+newAccessToken);
             return ResponseEntity.ok(result);
 

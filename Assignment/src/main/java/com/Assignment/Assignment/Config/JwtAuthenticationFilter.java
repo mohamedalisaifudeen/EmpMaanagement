@@ -33,7 +33,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull FilterChain filterChain)
     throws ServletException, IOException
     {
+        if(request.getServletPath().equals("/refreshToken")){
+            filterChain.doFilter(request,response);
+            return;
+        }
         final String authHeader=request.getHeader("Authorization");
+
 
         if(authHeader==null|| !authHeader.startsWith("Bearer ")){
             filterChain.doFilter(request,response);
@@ -43,6 +48,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
 
             final String jwt=authHeader.substring(7);
+
+            if(jwt==null|| jwt.trim().isEmpty()||"undefined".equals(jwt)){
+                filterChain.doFilter(request,response);
+                return;
+            }
             System.out.println("Auth HEADER IS: "+authHeader);
             final String userEmail=jwtService.extractUsername(jwt);
 
@@ -63,7 +73,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
             filterChain.doFilter(request,response);
 
-        }catch (Exception exception){
+        }catch (io.jsonwebtoken.JwtException exception){
             exception.printStackTrace();
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");
